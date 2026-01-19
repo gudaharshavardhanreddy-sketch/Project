@@ -1,8 +1,8 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<FleetManagement.Models.Booking>
 @{
     Layout = null;
+    var upcomingTrips = Model?.Where(b => b.Status == "Confirmed" || b.Status == "Pending").ToList() ?? new List<FleetManagement.Models.Booking>();
+    var pastTrips = Model?.Where(b => b.Status == "Completed" || b.Status == "Cancelled").ToList() ?? new List<FleetManagement.Models.Booking>();
 }
 
 <!DOCTYPE html>
@@ -14,17 +14,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
+        body {
+            background: linear-gradient(135deg, #f0f0f5 0%, #e6f7ff 100%);
+            min-height: 100vh;
+        }
+
         .trip-card {
             border-left: 5px solid;
             transition: 0.2s;
         }
 
-        .upcoming {
+            .trip-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            }
+
+        .confirmed, .pending {
             border-left-color: #28a745;
         }
 
-        .completed, .cancelled {
-            border-left-color: #6c757d;
+        .completed {
+            border-left-color: #007bff;
+        }
+
+        .cancelled {
+            border-left-color: #dc3545;
         }
 
         .assignment-info {
@@ -36,135 +50,204 @@
         }
 
         .empty-state {
-            padding: 40px;
+            padding: 60px 40px;
             text-align: center;
             color: #6c757d;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
+
+            .empty-state i {
+                font-size: 4rem;
+                margin-bottom: 20px;
+                opacity: 0.3;
+            }
 
         .nav-tabs .nav-link.active {
             font-weight: bold;
             color: #4b0082;
+            border-bottom: 3px solid #4b0082;
+        }
+
+        .dashboard-header {
+            background: white;
+            border-bottom: 2px solid #e9ecef;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            margin-bottom: 30px;
         }
     </style>
 </head>
-<body class="bg-light">
+<body>
+    <div class="dashboard-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-th-large me-2" style="color: #e3d5ed;"></i> Customer Portal
+                </h1>
+                <p class="text-muted mb-0 small">Welcome, <span class="fw-bold">@ViewBag.UserFullName</span></p>
+            </div>
+            <div class="header-actions">
+                <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill">
+                        <i class="fas fa-sign-out-alt me-1"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 
-    <main class="container py-5">
+    <main class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1><i class="fas fa-history me-2" style="color: #4b0082;"></i> Your Trip History</h1>
-            <a asp-controller="Home" asp-action="Booking" class="btn btn-outline-primary">
+            <h2><i class="fas fa-history me-2" style="color: #4b0082;"></i> Your Trip History</h2>
+            <a asp-controller="Booking" asp-action="Index" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> New Booking
             </a>
         </div>
 
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Message
+            </div>
+        }
+
         <ul class="nav nav-tabs mb-4" id="tripTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">Upcoming</button>
+                <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+                    Upcoming <span class="badge bg-success ms-1">@upcomingTrips.Count</span>
+                </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">Past & Cancelled</button>
+                <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+                    Past & Cancelled <span class="badge bg-secondary ms-1">@pastTrips.Count</span>
+                </button>
             </li>
         </ul>
 
         <div class="tab-content" id="tripTabsContent">
-            <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
-                <div id="upcoming-trips-list"></div>
+            <!-- UPCOMING TRIPS -->
+            <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+                @if (upcomingTrips.Any())
+                {
+                    foreach (var trip in upcomingTrips)
+                    {
+                        <div class="card shadow-sm mb-3 trip-card @trip.Status.ToLower()">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <h5 class="fw-bold mb-1">@trip.Source → @trip.Destination</h5>
+                                        <p class="text-muted small mb-0">
+                                            Booking ID: #@trip.BookingID | @trip.Vehicle?.Type
+                                        </p>
+
+                                        @if (trip.Driver != null && trip.Driver.User != null)
+                                        {
+                                            <div class="assignment-info small mt-2">
+                                                <div class="text-success fw-bold"><i class="fas fa-check-circle"></i> Fleet Assigned</div>
+                                                <div><strong>Driver:</strong> @trip.Driver.User.FullName</div>
+                                                <div><strong>Vehicle:</strong> @trip.Vehicle?.RegistrationNumber</div>
+                                                <div><strong>Phone:</strong> @trip.Driver.User.PhoneNumber</div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="mt-2 small text-warning fst-italic">
+                                                <i class="fas fa-clock"></i> Waiting for driver assignment...
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="small text-muted">Trip Duration:</div>
+                                        <div class="fw-bold">@trip.StartDate.ToString("MMM dd, yyyy") - @trip.EndDate.ToString("MMM dd, yyyy")</div>
+                                        <div class="small text-muted mt-1">Total Fare: <span class="fw-bold text-success">₹@trip.TotalFare.ToString("N2")</span></div>
+                                    </div>
+                                    <div class="col-md-3 text-end">
+                                        <span class="badge bg-@(trip.Status == "Confirmed" ? "success" : "warning") text-uppercase mb-2">@trip.Status</span>
+                                        <br />
+                                        <form asp-controller="Booking" asp-action="CancelBooking" method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@trip.BookingID" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-times me-1"></i>Cancel Trip
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h4>No Upcoming Trips</h4>
+                        <p class="text-muted">You don't have any scheduled trips. Book your next adventure now!</p>
+                        <a asp-controller="Booking" asp-action="Index" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus me-1"></i> Create New Booking
+                        </a>
+                    </div>
+                }
             </div>
-            <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
-                <div id="past-trips-list"></div>
+
+            <!-- PAST & CANCELLED TRIPS -->
+            <div class="tab-pane fade" id="past" role="tabpanel">
+                @if (pastTrips.Any())
+                {
+                    foreach (var trip in pastTrips)
+                    {
+                        <div class="card shadow-sm mb-3 trip-card @trip.Status.ToLower()">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <h5 class="fw-bold mb-1">@trip.Source → @trip.Destination</h5>
+                                        <p class="text-muted small mb-0">
+                                            Booking ID: #@trip.BookingID | @trip.Vehicle?.Type
+                                        </p>
+
+                                        @if (trip.Driver != null && trip.Driver.User != null)
+                                        {
+                                            <div class="assignment-info small mt-2">
+                                                <div class="fw-bold">Driver: @trip.Driver.User.FullName</div>
+                                                <div>Vehicle: @trip.Vehicle?.RegistrationNumber</div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="small text-muted">Trip Duration:</div>
+                                        <div class="fw-bold">@trip.StartDate.ToString("MMM dd, yyyy") - @trip.EndDate.ToString("MMM dd, yyyy")</div>
+                                        <div class="small text-muted mt-1">Total Fare: <span class="fw-bold">₹@trip.TotalFare.ToString("N2")</span></div>
+                                    </div>
+                                    <div class="col-md-3 text-end">
+                                        <span class="badge bg-@(trip.Status == "Completed" ? "primary" : "danger") text-uppercase">@trip.Status</span>
+                                        @if (trip.Status == "Completed")
+                                        {
+                                            <br />
+                                            <small class="text-muted d-block mt-2">
+                                                <i class="fas fa-check-circle text-success"></i> Trip Completed
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4>No Past Trips</h4>
+                        <p class="text-muted">Your trip history will appear here once you complete your bookings.</p>
+                    </div>
+                }
             </div>
         </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        function formatDate(dateString) {
-            if (!dateString) return 'N/A';
-            return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
-        }
-
-        function createTripCard(trip) {
-            const isUpcoming = trip.status === 'Upcoming';
-            const statusClass = trip.status ? trip.status.toLowerCase() : 'upcoming';
-
-            const assignmentHtml = trip.driverName ? `
-                <div class="assignment-info small mt-2">
-                    <div class="text-success fw-bold"><i class="fas fa-check-circle"></i> Fleet Assigned</div>
-                    <div><strong>Driver:</strong> ${trip.driverName}</div>
-                    <div><strong>Vehicle:</strong> ${trip.vehiclePlate}</div>
-                </div>
-            ` : `
-                <div class="mt-2 small text-muted fst-italic">
-                    <i class="fas fa-clock"></i> Waiting for manager assignment...
-                </div>
-            `;
-
-            return `
-                <div class="card shadow-sm mb-3 trip-card ${statusClass}">
-                    <div class="card-body">
-                        <div class="row align-items-center">
-                            <div class="col-md-5">
-                                <h5 class="fw-bold mb-1">${trip.source} to ${trip.destination}</h5>
-                                <p class="text-muted small mb-0">ID: ${trip.id} | ${trip.vehicleType}</p>
-                                ${assignmentHtml}
-                            </div>
-                            <div class="col-md-4 text-center">
-                                <div class="small text-muted">Trip Dates:</div>
-                                <div class="fw-bold">${formatDate(trip.startDate)} - ${formatDate(trip.endDate)}</div>
-                            </div>
-                            <div class="col-md-3 text-end">
-                                ${isUpcoming ?
-                                    `<button onclick="cancelTrip('${trip.id}')" class="btn btn-sm btn-outline-danger">Cancel Trip</button>` :
-                                    `<span class="badge bg-secondary text-uppercase">${trip.status}</span>`}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function loadTrips() {
-            const trips = JSON.parse(localStorage.getItem('userTrips') || '[]');
-            const upList = document.getElementById('upcoming-trips-list');
-            const pastList = document.getElementById('past-trips-list');
-
-            upList.innerHTML = '';
-            pastList.innerHTML = '';
-
-            let hasUpcoming = false;
-            let hasPast = false;
-
-            trips.forEach(trip => {
-                const html = createTripCard(trip);
-                if (trip.status === 'Upcoming') {
-                    upList.insertAdjacentHTML('beforeend', html);
-                    hasUpcoming = true;
-                } else {
-                    pastList.insertAdjacentHTML('beforeend', html);
-                    hasPast = true;
-                }
-            });
-
-            if (!hasUpcoming) upList.innerHTML = '<div class="empty-state">No upcoming trips scheduled.</div>';
-            if (!hasPast) pastList.innerHTML = '<div class="empty-state">No history of past or cancelled trips.</div>';
-        }
-
-        function cancelTrip(id) {
-            if (confirm("Are you sure you want to cancel this booking?")) {
-                let trips = JSON.parse(localStorage.getItem('userTrips') || '[]');
-                trips = trips.map(t => {
-                    if (t.id === id) {
-                        return { ...t, status: 'Cancelled' };
-                    }
-                    return t;
-                });
-                localStorage.setItem('userTrips', JSON.stringify(trips));
-                loadTrips();
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', loadTrips);
-    </script>
 </body>
 </html>

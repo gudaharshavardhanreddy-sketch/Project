@@ -45,7 +45,7 @@
                                 <div class="card-body">
                                     <h5 class="card-title fw-bold">Car</h5>
                                     <p class="card-text text-muted small">Sedans and utility vehicles for comfort and speed.</p>
-                                    <a asp-action="CarOptions" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
+                                    <a asp-controller="Vehicles" asp-action="car_options" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
                                 </div>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                                 <div class="card-body">
                                     <h5 class="card-title fw-bold">Van</h5>
                                     <p class="card-text text-muted small">Space for larger groups or cargo transport.</p>
-                                    <a asp-action="VanOptions" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
+                                    <a asp-controller="Vehicles" asp-action="van_options" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
                                 </div>
                             </div>
                         </div>
@@ -71,7 +71,7 @@
                                 <div class="card-body">
                                     <h5 class="card-title fw-bold">Bus</h5>
                                     <p class="card-text text-muted small">High-capacity coaches for large parties.</p>
-                                    <a asp-action="BusOptions" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
+                                    <a asp-controller="Vehicles" asp-action="bus_options" class="btn btn-dark w-100 mt-2 role-view-btn">Select</a>
                                 </div>
                             </div>
                         </div>
@@ -81,7 +81,7 @@
             </section>
 
             <div class="text-center mt-5">
-                <a asp-controller="Home" asp-action="Booking" class="btn btn-outline-secondary">
+                <a asp-controller="Booking" asp-action="booking" class="btn btn-outline-secondary">
                     <i class="fas fa-arrow-left me-2"></i> Change Trip Details
                 </a>
             </div>

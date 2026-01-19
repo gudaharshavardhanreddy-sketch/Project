@@ -27,13 +27,17 @@ $(document).ready(function () {
 
             // --- UPDATED FOR ASP.NET MVC ROUTES ---
             if (role === 'customer') {
-                window.location.href = '/Home/Booking'; 
+                // Controller: BookingController, Action: booking
+                window.location.href = '/Booking/booking';
             } else if (role === 'driver') {
-                window.location.href = '/Home/DriverDashboard';
+                // Controller: DriverController, Action: DriverDashboard
+                window.location.href = '/Driver/driver_dashboard';
             } else if (role === 'manager') {
-                window.location.href = '/Home/ManagerDashboard';
+                // Controller: ManagerController, Action: manager_dashboard
+                window.location.href = '/Manager/manager_dashboard';
             } else if (role === 'admin') {
-                window.location.href = '/Home/AdminDashboard';
+                // Controller: AdminController, Action: admin_dashboard
+                window.location.href = '/Admin/admin_dashboard';
             }
         } else {
             alert("Please enter both username and password.");

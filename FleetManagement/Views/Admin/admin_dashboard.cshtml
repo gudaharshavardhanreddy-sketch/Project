@@ -2,7 +2,7 @@
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @{
-    Layout = null; // Or replace with your actual layout file: Layout = "_AdminLayout";
+    Layout = null;
 }
 
 <!DOCTYPE html>
@@ -11,7 +11,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Fleet Management System</title>
-
 
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -24,7 +23,6 @@
     <main class="admin-main pt-0">
         <div class="dashboard-header-admin py-3 mb-4 border-bottom shadow-sm">
             <div class="container d-flex justify-content-between align-items-center">
-
                 <div class="admin-info">
                     <h1 class="h3 mb-1">
                         <i class="fas fa-cogs me-2" style="color: var(--admin-primary);"></i> System Control Panel
@@ -33,18 +31,38 @@
                 </div>
 
                 <div class="header-actions">
-                    <a asp-controller="Home" asp-action="Login" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill">
-                        <i class="fas fa-sign-out-alt me-1"></i> Logout
-                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout
+                        </button>
+                    </form>
                 </div>
-
             </div>
         </div>
 
         <div class="container">
 
-            <div class="row g-4 mb-5">
+            @* Success/Error Messages *@
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @Html.Raw(TempData["SuccessMessage"])
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
 
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="row g-4 mb-5">
                 <div class="col-md-3" onclick="showAdminSection('fleet')">
                     <div class="card admin-stat-card p-4">
                         <div class="d-flex justify-content-between align-items-center">
@@ -98,19 +116,7 @@
                 </div>
             </div>
 
-            <div id="dynamic-detail-section" class="mb-5" style="display: none;">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                        <h4 class="h5 mb-0" id="section-title">Details</h4>
-                        <button class="btn-close" onclick="closeAdminSection()"></button>
-                    </div>
-                    <div class="card-body p-0" id="section-table-container">
-                    </div>
-                </div>
-            </div>
-
             <div class="row g-4 mb-5">
-
                 <div class="col-lg-7">
                     <div class="module-card-admin">
                         <h2 class="h5 mb-3 admin-heading">
@@ -141,12 +147,6 @@
                                         <td>Mark Smith</td>
                                         <td><span class="badge bg-primary">ACTIVE</span></td>
                                     </tr>
-                                    <tr>
-                                        <td>Driver</td>
-                                        <td>DRV003</td>
-                                        <td>Adam Khan</td>
-                                        <td><span class="badge bg-warning text-dark">INACTIVE</span></td>
-                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -160,7 +160,7 @@
                         </h2>
                         <div class="d-grid gap-3">
                             <button class="btn action-btn-admin" data-bs-toggle="modal" data-bs-target="#addDriverModal">
-                                <i class="fas fa-plus-circle me-1"></i> Add New Driver (addDriver)
+                                <i class="fas fa-plus-circle me-1"></i> Add New Driver
                             </button>
                             <button class="btn action-btn-admin" data-bs-toggle="modal" data-bs-target="#addManagerModal">
                                 <i class="fas fa-plus-circle me-1"></i> Add New Manager
@@ -175,47 +175,91 @@
 
         </div>
     </main>
+
+    @* Add Driver Modal *@
     <div class="modal fade" id="addDriverModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Add New Driver</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="driverForm">
-                        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" class="form-control" required></div>
-                        <div class="mb-3"><label class="form-label">License Number</label><input type="text" class="form-control" required></div>
-                        <div class="mb-3"><label class="form-label">Phone</label><input type="tel" class="form-control"></div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary w-100" onclick="handleFormSubmit('Driver')">Register Driver</button>
-                </div>
+                <form asp-controller="Admin" asp-action="AddDriver" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Driver</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="fullName" placeholder="e.g., Rajesh Kumar" required>
+                            <small class="text-muted">Username will be auto-generated from first name</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">License Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="licenseNumber" placeholder="e.g., DL-1234-5678" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phoneNumber" placeholder="e.g., +91-9876543210">
+                        </div>
+                        <div class="alert alert-info small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Note:</strong> Password will be auto-generated as <code>FirstName@123</code>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-1"></i> Register Driver
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
+    @* Add Manager Modal *@
     <div class="modal fade" id="addManagerModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Add New Manager</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="managerForm">
-                        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" class="form-control" required></div>
-                        <div class="mb-3"><label class="form-label">Email / ID</label><input type="email" class="form-control" required></div>
-                        <div class="mb-3"><label class="form-label">Department</label><input type="text" class="form-control"></div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary w-100" onclick="handleFormSubmit('Manager')">Create Manager Account</button>
-                </div>
+                <form asp-controller="Admin" asp-action="AddManager" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Manager</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="fullName" placeholder="e.g., Amit Singh" required>
+                            <small class="text-muted">Username will be auto-generated from first name</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" placeholder="e.g., amit@company.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Manager Role <span class="text-danger">*</span></label>
+                            <select class="form-select" name="managerRole" required>
+                                <option value="0">Operations Manager</option>
+                                <option value="1">Maintenance Manager</option>
+                            </select>
+                            <small class="text-muted">Operations: Fleet scheduling | Maintenance: Vehicle repairs</small>
+                        </div>
+                        <div class="alert alert-info small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Note:</strong> Password will be auto-generated as <code>FirstName@123</code>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-shield me-1"></i> Create Manager
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function showAdminSection(type) {
@@ -283,6 +327,11 @@
             alert(role + " registered successfully! (Backend connection pending)");
             bootstrap.Modal.getInstance(document.getElementById('add' + role + 'Modal')).hide();
         }
+
+        // Auto-close success messages after 10 seconds
+        setTimeout(function() {
+            $('.alert-success').fadeOut('slow');
+        }, 10000);
     </script>
 </body>
 </html>

@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="header-actions">
-                    <a asp-controller="Home" asp-action="Login" class="btn btn-outline-danger btn-sm px-3 fw-bold rounded-pill">
+                    <a asp-controller="Account" asp-action="login" class="btn btn-outline-danger btn-sm px-3 fw-bold rounded-pill">
                         <i class="fas fa-sign-out-alt me-1"></i> Logout
                     </a>
                 </div>
@@ -105,7 +105,7 @@
                                 </p>
                             </div>
                             <div class="col-md-4 text-md-end mt-2 mt-md-0">
-                                <button class="btn btn-warning view-trip-btn text-white w-100 start-trip-btn" data-trip-id="TRP101" data-start-url="@Url.Action("DriverCurrenTrip", "Home")">
+                                <button class="btn btn-warning view-trip-btn text-white w-100 start-trip-btn" data-trip-id="TRP101" data-start-url="@Url.Action("driver_current_trip", "Driver")">
                                     <i class="fas fa-map-marker-alt me-1"></i> Start Trip
                                 </button>
                             </div>
@@ -185,13 +185,17 @@
                 </div>
                 <div class="modal-body">
                     <form id="maintenance-form">
+                        @* You should ideally pass these IDs from your ViewModel *@
+                        <input type="hidden" id="submit-vehicle-id" value="1" />
+                        <input type="hidden" id="submit-driver-id" value="1" />
+
                         <div class="mb-3">
                             <label for="vehicleRegNo" class="form-label">Vehicle Registration Number</label>
                             <input type="text" class="form-control" id="vehicleRegNo" value="KA-01-AB-1234" readonly>
                         </div>
                         <div class="mb-3">
                             <label for="issueType" class="form-label">Type of Issue</label>
-                            <select class="form-select" id="issueType" required>
+                            <select class="form-select" id="issueType" name="issueType" required>
                                 <option value="">Select an issue type</option>
                                 <option value="Engine">Engine/Mechanical</option>
                                 <option value="Tyres">Tyres/Brakes</option>
@@ -202,7 +206,11 @@
                         </div>
                         <div class="mb-3">
                             <label for="issueDetails" class="form-label">Detailed Description</label>
-                            <textarea class="form-control" id="issueDetails" rows="3" required></textarea>
+                            <textarea class="form-control" id="issueDetails" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="isUrgent" name="isUrgent">
+                            <label class="form-check-label" for="isUrgent">Mark as Urgent</label>
                         </div>
                     </form>
                 </div>
@@ -291,31 +299,50 @@
 
 
             // --- 3. Maintenance Report Logic ---
-            submitMaintenanceBtn.addEventListener('click', function() {
-                const issueType = document.getElementById('issueType').value;
-                const issueDetails = document.getElementById('issueDetails').value;
-                const vehicleRegNo = document.getElementById('vehicleRegNo').value;
+                document.addEventListener('DOMContentLoaded', function() {
+            const submitMaintenanceBtn = document.getElementById('submit-maintenance-report');
 
-                if (issueType === "" || issueDetails.trim() === "") {
+            submitMaintenanceBtn.addEventListener('click', function() {
+                // 1. Get Values
+                const data = {
+                    vehicleId: document.getElementById('submit-vehicle-id').value,
+                    driverId: document.getElementById('submit-driver-id').value,
+                    issueType: document.getElementById('issueType').value,
+                    description: document.getElementById('issueDetails').value,
+                    isUrgent: document.getElementById('isUrgent').checked
+                };
+
+                // 2. Validation
+                if (data.issueType === "" || data.description.trim() === "") {
                     alert("Please fill out all fields.");
                     return;
                 }
 
-                alert(`Report Submitted! \nVehicle: ${vehicleRegNo}\nType: ${issueType}\nDetails: ${issueDetails}\n\nMaintenance will be scheduled.`);
-
-                const maintenanceModal = bootstrap.Modal.getInstance(document.getElementById('maintenanceModal'));
-                maintenanceModal.hide();
-                document.getElementById('maintenance-form').reset();
+                // 3. AJAX Call to Controller
+                fetch('/Maintenance/ReportIssue', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert(result.message);
+                        // Close Modal
+                        const maintenanceModal = bootstrap.Modal.getInstance(document.getElementById('maintenanceModal'));
+                        maintenanceModal.hide();
+                        document.getElementById('maintenance-form').reset();
+                    } else {
+                        alert("Error: " + result.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("An error occurred while submitting the report.");
+                });
             });
-
-            const style = document.createElement('style');
-            style.textContent = `
-                .trip-status-tag.status-on-trip {
-                    background-color: #0d6efd;
-                    color: #fff;
-                }
-            `;
-            document.head.append(style);
         });
     </script>
 </body>

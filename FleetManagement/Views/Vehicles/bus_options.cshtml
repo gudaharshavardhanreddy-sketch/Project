@@ -1,6 +1,4 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<FleetManagement.Models.Vehicle>
 @{
     Layout = null;
 }
@@ -10,15 +8,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Available Buses | Fleet Management System</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Bus Options | Fleet Management System</title>
 
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/bus_options.css" asp-append-version="true">
-
+    <link rel="stylesheet" href="~/css/car_options.css" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 
@@ -27,39 +23,33 @@
             <div class="row align-items-center mb-3">
                 <div class="col-md-9 col-8">
                     <p class="search-details mb-0">
-                        <i class="fas fa-route me-2" style="color: var(--project-main);"></i>
-                        <span class="fw-bold text-dark" id="dynamic-origin"></span>
+                        <i class="fas fa-bus me-2" style="color: #4b0082;"></i>
+                        <span class="fw-bold text-dark">@ViewBag.Source</span>
                         <i class="fas fa-long-arrow-alt-right mx-2 text-muted"></i>
-                        <span class="fw-bold text-dark" id="dynamic-destination"></span>
+                        <span class="fw-bold text-dark">@ViewBag.Destination</span>
 
                         <span class="text-muted small ms-3">| Start: </span>
-                        <span class="fw-bold text-dark" id="dynamic-start-date"></span>
+                        <span class="fw-bold text-dark">@ViewBag.StartDate</span>
                         <span class="text-muted small ms-3">| End: </span>
-                        <span class="fw-bold text-dark" id="dynamic-end-date"></span>
+                        <span class="fw-bold text-dark">@ViewBag.EndDate</span>
                     </p>
                 </div>
                 <div class="col-md-3 col-4 text-end">
-                    <a asp-action="VehicleSelection" class="btn btn-outline-secondary btn-sm" id="btn-back-to-selection">
+                    <a asp-controller="Booking" asp-action="vehicle_selection" 
+                       asp-route-source="@ViewBag.Source" 
+                       asp-route-destination="@ViewBag.Destination" 
+                       asp-route-start_date="@ViewBag.StartDate" 
+                       asp-route-end_date="@ViewBag.EndDate" 
+                       class="btn btn-outline-secondary btn-sm">
                         <i class="fas fa-arrow-left"></i> Change Vehicle
                     </a>
                 </div>
             </div>
 
-            <div class="d-flex justify-content-between">
-                <button class="btn btn-outline-secondary filter-btn" data-bs-toggle="modal" data-bs-target="#filterModal">
-                    <i class="fas fa-filter me-2"></i> Filter & Amenities
-                </button>
-                <div class="btn-group sort-btn-group" role="group">
-                    <button type="button" class="btn btn-dark active" data-sort="price">
-                        <i class="fas fa-tags me-1"></i> Cheapest
-                    </button>
-                    <button type="button" class="btn btn-outline-dark" data-sort="departure">
-                        <i class="fas fa-clock me-1"></i> Earliest
-                    </button>
-                    <button type="button" class="btn btn-outline-dark" data-sort="rating">
-                        <i class="fas fa-star me-1"></i> Highest Rated
-                    </button>
-                </div>
+            <div class="d-flex justify-content-start gap-2 small">
+                <button class="btn btn-sm btn-outline-primary active">All Buses</button>
+                <button class="btn btn-sm btn-outline-primary">20+ Seater</button>
+                <button class="btn btn-sm btn-outline-primary">Luxury</button>
             </div>
         </div>
     </div>
@@ -67,181 +57,59 @@
     <main class="results-main">
         <div class="container">
 
-            <div class="bus-card" data-price="1099" data-departure="1915" data-rating="4.6">
-                <div class="row align-items-center">
-                    <div class="col-md-7">
-                        <div class="d-flex align-items-baseline mb-2">
-                            <div class="bus-tag tag-primo">PRIMO</div>
-                            <div class="bus-tag tag-sleeper">Sleeper</div>
-                            <div class="bus-tag tag-ac">A/C</div>
-                        </div>
+            <h2 class="h5 mb-4 fw-bold">@(Model?.Count() ?? 0) Bus Options Found for Your Trip</h2>
 
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="time-display me-3">19:15</div>
-                            <i class="fas fa-arrow-right text-muted mx-2"></i>
-                            <div class="time-display">07:30</div>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var vehicle in Model)
+                {
+                    <div class="card vehicle-card">
+                        <div class="row g-0">
+                            <div class="col-md-4 col-sm-12 vehicle-image-container">
+                                <img src="~/assets/bus.jpg" alt="@vehicle.Type">
+                            </div>
+                            <div class="col-md-5 col-sm-8">
+                                <div class="card-body py-3">
+                                    <h5 class="card-title fw-bold">
+                                        @(string.IsNullOrEmpty(vehicle.Make) ? vehicle.Type : $"{vehicle.Make} {vehicle.Model}")
+                                    </h5>
+                                    <p class="card-text small text-muted mb-2">Vehicle ID: @vehicle.VehicleID | Reg No: @vehicle.RegistrationNumber</p>
+                                    <span class="feature-tag me-2"><i class="fas fa-user me-1"></i> @vehicle.Capacity Seater</span>
+                                    <span class="feature-tag me-2"><i class="fas fa-snowflake me-1"></i> AC Included</span>
+                                    <span class="feature-tag me-2"><i class="fas fa-wifi me-1"></i> Wi-Fi Available</span>
+                                    <div class="mt-2 small">
+                                        <i class="fas fa-calendar-check text-success"></i> Available
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 text-center d-flex flex-column justify-content-center p-3 border-start">
+                                <div class="mb-2">
+                                    <div class="vehicle-price">₹ @vehicle.PricePerDay.ToString("N0")</div>
+                                    <small class="text-muted">Per Day</small>
+                                </div>
+                                <a asp-controller="Booking" asp-action="trip_confirmation" 
+                                   asp-route-vehicleId="@vehicle.VehicleID"
+                                   asp-route-source="@ViewBag.Source" 
+                                   asp-route-destination="@ViewBag.Destination" 
+                                   asp-route-start_date="@ViewBag.StartDate" 
+                                   asp-route-end_date="@ViewBag.EndDate" 
+                                   class="btn select-car-btn w-100">Select & Book</a>
+                            </div>
                         </div>
-
-                        <p class="fw-bold mb-1" style="color: var(--project-main);">Vikram Travels</p>
-                        <p class="bus-type mb-0">Volvo 9600 Multi-Axle (2+1)</p>
                     </div>
-
-                    <div class="col-md-5 text-end">
-                        <div class="mb-2">
-                            <span class="text-muted small">Starts from:</span>
-                            <span class="price-display">₹1,099</span>
-                        </div>
-                        <div class="mb-3">
-                            <span class="badge rating-badge">
-                                <i class="fas fa-star"></i> 4.6
-                            </span>
-                        </div>
-
-                        <a href="#" class="btn btn-lg view-seats-btn select-bus-btn w-100" data-vehicle-type="Volvo 9600 Sleeper A/C" data-price="1099">Select and Book</a>
-                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No buses available for the selected dates. Please try different dates or vehicle type.
                 </div>
-            </div>
-
-            <div class="bus-card" data-price="750" data-departure="1700" data-rating="3.9">
-                <div class="row align-items-center">
-                    <div class="col-md-7">
-                        <div class="d-flex align-items-baseline mb-2">
-                            <div class="bus-tag tag-sleeper">Sleeper</div>
-                        </div>
-
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="time-display me-3">17:00</div>
-                            <i class="fas fa-arrow-right text-muted mx-2"></i>
-                            <div class="time-display">05:45</div>
-                        </div>
-
-                        <p class="fw-bold mb-1" style="color: var(--project-main);">National Express</p>
-                        <p class="bus-type mb-0">Ashok Leyland Non A/C (3+2)</p>
-                    </div>
-
-                    <div class="col-md-5 text-end">
-                        <div class="mb-2">
-                            <span class="text-muted small">Starts from:</span>
-                            <span class="price-display">₹750</span>
-                        </div>
-                        <div class="mb-3">
-                            <span class="badge rating-badge" style="background-color: orange;">
-                                <i class="fas fa-star"></i> 3.9
-                            </span>
-                        </div>
-
-                        <a href="#" class="btn btn-lg view-seats-btn select-bus-btn w-100" data-vehicle-type="Ashok Leyland Non A/C Sleeper" data-price="750">Select and Book</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bus-card" data-price="1100" data-departure="1935" data-rating="4.2">
-                <div class="row align-items-center">
-                    <div class="col-md-7">
-                        <div class="d-flex align-items-baseline mb-2">
-                            <div class="bus-tag tag-sleeper">Semi Sleeper</div>
-                            <div class="bus-tag tag-ac">A/C</div>
-                        </div>
-
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="time-display me-3">19:35</div>
-                            <i class="fas fa-arrow-right text-muted mx-2"></i>
-                            <div class="time-display">08:28</div>
-                        </div>
-
-                        <p class="fw-bold mb-1" style="color: var(--project-main);">Bharathi Travels</p>
-                        <p class="bus-type mb-0">Mercedes Benz A/C Coach (2+2)</p>
-                    </div>
-
-                    <div class="col-md-5 text-end">
-                        <div class="mb-2">
-                            <span class="text-muted small">Starts from:</span>
-                            <span class="price-display">₹1,100</span>
-                        </div>
-                        <div class="mb-3">
-                            <span class="badge rating-badge" style="background-color: var(--star-color);">
-                                <i class="fas fa-star"></i> 4.2
-                            </span>
-                        </div>
-
-                        <a href="#" class="btn btn-lg view-seats-btn select-bus-btn w-100" data-vehicle-type="Mercedes Benz Semi Sleeper A/C" data-price="1100">Select and Book</a>
-                    </div>
-                </div>
-            </div>
-
+            }
 
         </div>
     </main>
 
-    <div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="filterModalLabel"><i class="fas fa-filter me-2"></i> Filter Options</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <h6>Bus Type</h6>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" value="AC" id="filterAC" checked>
-                        <label class="form-check-label" for="filterAC">A/C</label>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" value="NonAC" id="filterNonAC">
-                        <label class="form-check-label" for="filterNonAC">Non A/C</label>
-                    </div>
-
-                    <h6>Amenities</h6>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" value="WiFi" id="filterWiFi">
-                        <label class="form-check-label" for="filterWiFi">Wi-Fi <i class="fas fa-wifi"></i></label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" value="Charging" id="filterCharging">
-                        <label class="form-check-label" for="filterCharging">Charging Point <i class="fas fa-bolt"></i></label>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" style="background-color: var(--project-main);">Apply Filters</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-
-            // 1. Update Display Labels
-            document.getElementById('dynamic-origin').textContent = (urlParams.get('source') || 'N/A').toUpperCase();
-            document.getElementById('dynamic-destination').textContent = (urlParams.get('destination') || 'N/A').toUpperCase();
-            document.getElementById('dynamic-start-date').textContent = urlParams.get('start_date') || '--';
-            document.getElementById('dynamic-end-date').textContent = urlParams.get('end_date') || '--';
-
-            // 2. FIX: Return to Vehicle Selection (Preserves Search Params)
-            const backBtn = document.getElementById('btn-back-to-selection');
-            if (backBtn) {
-                // This ensures the URL becomes /Home/VehicleSelection?source=...&start_date=...
-                backBtn.href = '/Home/VehicleSelection?' + urlParams.toString();
-            }
-
-            // 3. FIX: Select and Book Redirect to TripConfirmation
-            document.querySelectorAll('.select-bus-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const type = this.getAttribute('data-vehicle-type');
-                    const price = this.getAttribute('data-price');
-
-                    const finalParams = new URLSearchParams(window.location.search);
-                    finalParams.set('vehicle_type', type);
-                    finalParams.set('price', price);
-
-                    // Redirect to the MVC action TripConfirmation
-                    window.location.href = '/Home/TripConfirmation?' + finalParams.toString();
-                });
-            });
-        });
-    </script>
 </body>
 </html>

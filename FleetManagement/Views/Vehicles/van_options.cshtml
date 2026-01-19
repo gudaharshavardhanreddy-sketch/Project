@@ -1,9 +1,8 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<FleetManagement.Models.Vehicle>
 @{
     Layout = null;
 }
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,148 +10,106 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Van Options | Fleet Management System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/van_options.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/car_options.css" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
+
     <div class="search-controls">
         <div class="container">
             <div class="row align-items-center mb-3">
                 <div class="col-md-9 col-8">
                     <p class="search-details mb-0">
-                        <i class="fas fa-shuttle-van me-2" style="color: var(--van-primary);"></i>
-
-                        <span class="fw-bold text-dark" id="dynamic-origin">MUMBAI</span>
+                        <i class="fas fa-shuttle-van me-2" style="color: #4b0082;"></i>
+                        <span class="fw-bold text-dark">@ViewBag.Source</span>
                         <i class="fas fa-long-arrow-alt-right mx-2 text-muted"></i>
-                        <span class="fw-bold text-dark" id="dynamic-destination">PUNE</span>
+                        <span class="fw-bold text-dark">@ViewBag.Destination</span>
 
                         <span class="text-muted small ms-3">| Start: </span>
-                        <span class="fw-bold text-dark" id="dynamic-start-date">15 DEC</span>
+                        <span class="fw-bold text-dark">@ViewBag.StartDate</span>
                         <span class="text-muted small ms-3">| End: </span>
-                        <span class="fw-bold text-dark" id="dynamic-end-date">16 DEC</span>
+                        <span class="fw-bold text-dark">@ViewBag.EndDate</span>
                     </p>
                 </div>
                 <div class="col-md-3 col-4 text-end">
-                    <a asp-action="VehicleSelection" class="btn btn-outline-secondary btn-sm">
+                    <a asp-controller="Booking" asp-action="vehicle_selection" 
+                       asp-route-source="@ViewBag.Source" 
+                       asp-route-destination="@ViewBag.Destination" 
+                       asp-route-start_date="@ViewBag.StartDate" 
+                       asp-route-end_date="@ViewBag.EndDate" 
+                       class="btn btn-outline-secondary btn-sm">
                         <i class="fas fa-arrow-left"></i> Change Vehicle
                     </a>
                 </div>
             </div>
 
             <div class="d-flex justify-content-start gap-2 small">
-                <button class="btn btn-sm btn-outline-warning active">
-                    <i class="fas fa-sort-amount-down me-1"></i> Sort by Price
-                </button>
-                <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="seater-9">
-                    <i class="fas fa-filter me-1"></i> 9 Seater
-                </button>
-                <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="seater-12">
-                    <i class="fas fa-filter me-1"></i> 12 Seater
-                </button>
-                <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="ac-yes">
-                    <i class="fas fa-filter me-1"></i> AC
-                </button>
+                <button class="btn btn-sm btn-outline-primary active">All Vans</button>
+                <button class="btn btn-sm btn-outline-primary">7+ Seater</button>
+                <button class="btn btn-sm btn-outline-primary">AC</button>
             </div>
         </div>
     </div>
+
     <main class="results-main">
         <div class="container">
 
-            <h2 class="h5 mb-4 fw-bold">2 Van Options Found for Your Trip</h2>
+            <h2 class="h5 mb-4 fw-bold">@(Model?.Count() ?? 0) Van Options Found for Your Trip</h2>
 
-            <div class="card vehicle-card seater-9 ac-yes">
-                <div class="row g-0">
-                    <div class="col-md-4 col-sm-12 vehicle-image-container">
-                        <img src="~/assets/van1.jpg" alt="Van Image">
-                    </div>
-                    <div class="col-md-5 col-sm-8">
-                        <div class="card-body py-3">
-                            <h5 class="card-title fw-bold">Executive Traveler (Force Traveler 3350)</h5>
-                            <p class="card-text small text-muted mb-2">Vehicle ID: V050 | Reg No: KA-01-XX-5550</p>
-                            <span class="feature-tag me-2"><i class="fas fa-user me-1"></i> 9 Seater</span>
-                            <span class="feature-tag me-2"><i class="fas fa-snowflake me-1"></i> AC Included</span>
-                            <span class="feature-tag me-2"><i class="fas fa-luggage-cart me-1"></i> High Cargo Space</span>
-                            <div class="mt-2 small">
-                                <i class="fas fa-star text-warning"></i> 4.6/5 Rating
+            @if (Model != null && Model.Any())
+            {
+                foreach (var vehicle in Model)
+                {
+                    <div class="card vehicle-card">
+                        <div class="row g-0">
+                            <div class="col-md-4 col-sm-12 vehicle-image-container">
+                                <img src="~/assets/van.jpg" alt="@vehicle.Type">
+                            </div>
+                            <div class="col-md-5 col-sm-8">
+                                <div class="card-body py-3">
+                                    <h5 class="card-title fw-bold">
+                                        @(string.IsNullOrEmpty(vehicle.Make) ? vehicle.Type : $"{vehicle.Make} {vehicle.Model}")
+                                    </h5>
+                                    <p class="card-text small text-muted mb-2">Vehicle ID: @vehicle.VehicleID | Reg No: @vehicle.RegistrationNumber</p>
+                                    <span class="feature-tag me-2"><i class="fas fa-user me-1"></i> @vehicle.Capacity Seater</span>
+                                    <span class="feature-tag me-2"><i class="fas fa-snowflake me-1"></i> AC Included</span>
+                                    <span class="feature-tag me-2"><i class="fas fa-suitcase me-1"></i> Large Luggage Space</span>
+                                    <div class="mt-2 small">
+                                        <i class="fas fa-calendar-check text-success"></i> Available
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-4 text-center d-flex flex-column justify-content-center p-3 border-start">
+                                <div class="mb-2">
+                                    <div class="vehicle-price">₹ @vehicle.PricePerDay.ToString("N0")</div>
+                                    <small class="text-muted">Per Day</small>
+                                </div>
+                                <a asp-controller="Booking" asp-action="trip_confirmation" 
+                                   asp-route-vehicleId="@vehicle.VehicleID"
+                                   asp-route-source="@ViewBag.Source" 
+                                   asp-route-destination="@ViewBag.Destination" 
+                                   asp-route-start_date="@ViewBag.StartDate" 
+                                   asp-route-end_date="@ViewBag.EndDate" 
+                                   class="btn select-car-btn w-100">Select & Book</a>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3 col-sm-4 text-center d-flex flex-column justify-content-center p-3 border-start">
-                        <div class="mb-2">
-                            <div class="vehicle-price">₹ 7,500</div>
-                            <small class="text-muted">Total Price (Incl. Taxes)</small>
-                        </div>
-                        <a href="#" class="btn select-van-btn w-100" data-vehicle-type="Force Traveler 9 Seater A/C" data-price="7500">Select & Book</a>
-                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No vans available for the selected dates. Please try different dates or vehicle type.
                 </div>
-            </div>
-
-            <div class="card vehicle-card seater-12 ac-yes">
-                <div class="row g-0">
-                    <div class="col-md-4 col-sm-12 vehicle-image-container">
-                        <img src="~/assets/tempo.jpg" alt="Tempo Traveler Image">
-                    </div>
-                    <div class="col-md-5 col-sm-8">
-                        <div class="card-body py-3">
-                            <h5 class="card-title fw-bold">Large Group Van (Tempo Traveler)</h5>
-                            <p class="card-text small text-muted mb-2">Vehicle ID: V055 | Reg No: MH-12-YZ-6660</p>
-                            <span class="feature-tag me-2"><i class="fas fa-user me-1"></i> 12 Seater</span>
-                            <span class="feature-tag me-2"><i class="fas fa-snowflake me-1"></i> AC Included</span>
-                            <span class="feature-tag me-2"><i class="fas fa-tag me-1"></i> Corporate Travel</span>
-                            <div class="mt-2 small">
-                                <i class="fas fa-star text-warning"></i> 4.3/5 Rating
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-4 text-center d-flex flex-column justify-content-center p-3 border-start">
-                        <div class="mb-2">
-                            <div class="vehicle-price">₹ 9,900</div>
-                            <small class="text-muted">Total Price (Incl. Taxes)</small>
-                        </div>
-                        <a href="#" class="btn select-van-btn w-100" data-vehicle-type="Tempo Traveler 12 Seater A/C" data-price="9900">Select & Book</a>
-                    </div>
-                </div>
-            </div>
+            }
 
         </div>
     </main>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
 
-            // Update display labels
-            document.getElementById('dynamic-origin').textContent = (urlParams.get('source') || 'N/A').toUpperCase();
-            document.getElementById('dynamic-destination').textContent = (urlParams.get('destination') || 'N/A').toUpperCase();
-            document.getElementById('dynamic-start-date').textContent = urlParams.get('start_date') || '--';
-            document.getElementById('dynamic-end-date').textContent = urlParams.get('end_date') || '--';
-
-            // Fix "Change Vehicle" link to preserve query params
-            const changeBtn = document.querySelector('a[asp-action="VehicleSelection"]');
-            if (changeBtn) {
-                changeBtn.href += window.location.search;
-            }
-
-            // Fix "Book Now" buttons to point to TripConfirmation action
-            document.querySelectorAll('.select-van-btn').forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const type = this.getAttribute('data-vehicle-type');
-                    const price = this.getAttribute('data-price');
-                    const finalParams = new URLSearchParams(window.location.search);
-                    finalParams.append('vehicle_type', type);
-                    finalParams.append('price', price);
-
-                    // Redirect to the MVC action TripConfirmation
-                    window.location.href = '/Home/TripConfirmation?' + finalParams.toString();
-                });
-            });
-        });
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,18 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace FleetManagement.Controllers
-{
-    public class HomeController : Controller
-    {
-        public IActionResult home()
-        {
-            return View();
-        }
+namespace FleetManagement.Controllers;
 
-        public IActionResult about()
-        {
-            ViewData["Message"] = "Your application description page.";
-            return View();
-        }
+public class HomeController : Controller
+{
+    public IActionResult Index()
+    {
+        return View();
+    }
+
+    public IActionResult About()
+    {
+        return View();
     }
 }

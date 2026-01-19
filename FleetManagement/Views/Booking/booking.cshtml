@@ -1,7 +1,4 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
     Layout = null;
 }
 
@@ -81,13 +78,16 @@
                 <h1 class="h3 mb-1">
                     <i class="fas fa-th-large me-2" style="color: #e3d5ed;"></i> Customer Portal
                 </h1>
-                <p class="text-muted mb-0 small">Welcome back, <span class="fw-bold">John Doe</span></p>
+                <p class="text-muted mb-0 small">Welcome, <span class="fw-bold">@ViewBag.UserFullName</span></p>
             </div>
 
             <div class="header-actions">
-                <a asp-controller="Home" asp-action="Login" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill">
-                    <i class="fas fa-sign-out-alt me-1"></i> Logout
-                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-4 fw-bold rounded-pill">
+                        <i class="fas fa-sign-out-alt me-1"></i> Logout
+                    </button>
+                </form>
             </div>
         </div>
     </div>
@@ -106,7 +106,7 @@
                         <div class="card-body p-4 p-md-4">
                             <p class="lead text-center mb-4 text-muted">Enter your destination and travel details below.</p>
 
-                            <form asp-controller="Home" asp-action="VehicleSelection" method="GET" id="bookingForm">
+                            <form asp-controller="Booking" asp-action="vehicle_selection" method="GET" id="bookingForm">
 
                                 <div class="mb-4">
                                     <label for="trip-source" class="form-label fw-bold">From (Source City/Location)</label>
@@ -186,7 +186,7 @@
 
                         </div>
                         <div class="text-center mb-4">
-                            <a href="past_trips.html" class="btn btn-outline-info">
+                            <a asp-controller="Booking" asp-action="past_trips" class="btn btn-outline-info">
                                 <i class="fas fa-route me-2"></i> View Past & Upcoming Travels
                             </a>
                         </div>
