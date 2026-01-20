@@ -26,10 +26,13 @@ namespace FleetManagement.Models
 
         public DateTime ReportedDate { get; set; } = DateTime.Now;
 
-        // Status for the Manager to track (Pending, In Progress, Completed)
+        // Status for the Manager to track (Pending, Scheduled, In Progress, Completed)
         public string Status { get; set; } = "Pending";
 
         // To match your Manager UI "Urgent" badge
         public bool IsUrgent { get; set; } = false;
+
+        // NEW: scheduled maintenance date set by manager
+        public DateTime? ScheduledDate { get; set; }
     }
 }

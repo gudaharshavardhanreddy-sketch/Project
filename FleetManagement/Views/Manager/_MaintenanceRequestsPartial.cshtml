@@ -1,0 +1,53 @@
+@model IEnumerable<FleetManagement.Models.MaintenanceRequest>
+
+<div>
+    @if (!Model.Any())
+    {
+        <div class="alert alert-secondary">No maintenance requests.</div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var req in Model)
+            {
+                var urgency = req.IsUrgent ? "danger" : (req.Status == "Pending" ? "warning" : "secondary");
+                <div class="list-group-item mb-2">
+                    <div class="d-flex w-100 justify-content-between">
+                        <div>
+                            <h6 class="mb-1">
+                                @(
+                                    req.Vehicle?.RegistrationNumber
+                                    ?? ("Vehicle #" + req.VehicleID)
+                                )
+                                <small class="text-muted ms-2">(@(req.Vehicle?.Type ?? "Unknown"))</small>
+                            </h6>
+                            <small class="text-muted">Driver ID: @(req.DriverID) @if(req.Driver?.User != null) { <span class="ms-2">(@req.Driver.User.FullName)</span> }</small>
+                        </div>
+                        <small class="text-muted">@req.ReportedDate.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</small>
+                    </div>
+
+                    <p class="mb-1"><strong>Issue:</strong> @req.IssueType</p>
+                    <p class="mb-1" style="white-space:pre-wrap;">@req.Description</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <span class="badge bg-@urgency">@((req.IsUrgent) ? "Urgent" : req.Status)</span>
+                            @if (req.Status == "Scheduled" && req.ScheduledDate.HasValue)
+                            {
+                                <span class="small text-muted ms-2">Scheduled: @req.ScheduledDate.Value.ToLocalTime().ToString("yyyy-MM-dd")</span>
+                            }
+                        </div>
+
+                        <div>
+                            @if (req.Status == "Pending" || req.Status == "Scheduled")
+                            {
+                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleModal"
+                                        data-reqid="@req.MaintenanceRequestID" data-veh="@req.Vehicle?.RegistrationNumber">Schedule</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

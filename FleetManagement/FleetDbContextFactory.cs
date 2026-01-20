@@ -9,9 +9,7 @@ namespace FleetManagement
         public FleetDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<FleetDbContext>();
-            // This points directly to the LocalDB you just started in the CMD
-            optionsBuilder.UseSqlServer("Server=LTIN674084\\SQLEXPRESS;Database=FleetManagementDB;Trusted_Connection=True;TrustServerCertificate=True");
-
+            optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=FleetManagementDB;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False");
             return new FleetDbContext(optionsBuilder.Options);
         }
     }

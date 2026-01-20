@@ -1,5 +1,5 @@
 ﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+    Contact page - updated to POST to ContactController.Submit and show TempData messages
 *@
 @{
 }
@@ -19,22 +19,37 @@
             <div class="col-lg-7">
                 <div class="card contact-card p-4">
                     <h2 class="mb-4" style="color: #4b0082;">Send Us A Message</h2>
-                    <form>
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @Html.Raw(TempData["SuccessMessage"])
+                        </div>
+                    }
+                    else if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @Html.Raw(TempData["ErrorMessage"])
+                        </div>
+                    }
+
+                    <form asp-action="Submit" asp-controller="Contact" method="post" novalidate>
+                        @Html.AntiForgeryToken()
                         <div class="mb-3">
                             <label for="contact-name" class="form-label">Full Name</label>
-                            <input type="text" class="form-control" id="contact-name" required>
+                            <input type="text" name="contactName" class="form-control" id="contact-name" required>
                         </div>
                         <div class="mb-3">
                             <label for="contact-email" class="form-label">Email Address</label>
-                            <input type="email" class="form-control" id="contact-email" required>
+                            <input type="email" name="contactEmail" class="form-control" id="contact-email" required>
                         </div>
                         <div class="mb-3">
                             <label for="contact-subject" class="form-label">Subject (e.g., Booking Inquiry, Technical Support)</label>
-                            <input type="text" class="form-control" id="contact-subject">
+                            <input type="text" name="contactSubject" class="form-control" id="contact-subject">
                         </div>
                         <div class="mb-3">
                             <label for="contact-message" class="form-label">Your Message</label>
-                            <textarea class="form-control" id="contact-message" rows="5" required></textarea>
+                            <textarea name="contactMessage" class="form-control" id="contact-message" rows="5" required></textarea>
                         </div>
                         <button type="submit" class="btn contact-btn text-white fw-bold w-100">Submit Inquiry</button>
                     </form>

@@ -18,6 +18,7 @@ namespace FleetManagement.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<FuelLog> FuelLogs { get; set; }
         public DbSet<MaintenanceRequest> MaintenanceRequests { get; set; }
+        public DbSet<Inquiry> Inquiries { get; set; } // NEW: Inquiries table
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -72,6 +73,8 @@ namespace FleetManagement.Data
                 .WithMany()
                 .HasForeignKey(m => m.VehicleID)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            // Optional: configure Inquiry columns if needed (e.g., lengths) — default conventions are fine.
         }
     }
 }
